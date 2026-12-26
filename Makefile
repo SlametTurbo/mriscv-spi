@@ -121,7 +121,7 @@ SPI_BITRATE  ?= 100
 # ------------------------------------------------------------------------------
 # (C) Target firmware / upload / konvenien  (nama BERBEDA dari openXC7.mk)
 # ------------------------------------------------------------------------------
-.PHONY: synth flash build upload prog allflow gpio release clean-fw help check-fw check-tools
+.PHONY: synth flash build upload prog allflow gpio release clean-fw help check-fw check-tools isa-test
 
 ## synth: bangun bitstream (memakai aturan openXC7.mk)
 synth: $(PROJECT).bit
@@ -165,6 +165,13 @@ gpio:
 release:
 	$(SPI_UPLOAD) --bitrate $(SPI_BITRATE) release
 
+## isa-test: riscv-tests resmi di simulasi SoC penuh (iverilog), ringkasan di results/logs/
+## make isa-test [SUITE="rv32ui rv32um"] [ONLY="add lw"]
+SUITE ?= rv32ui
+ONLY  ?=
+isa-test:
+	@python3 tools/run_isa_tests.py --suite "$(SUITE)" --only "$(ONLY)" $(TOP_VERILOG) $(ADDITIONAL_SOURCES)
+
 ## clean-fw: hapus artefak firmware (bitstream pakai 'make clean' dari openXC7.mk)
 clean-fw:
 	rm -rf $(BUILD_FW)
@@ -193,6 +200,7 @@ help:
 	@echo "  make allflow FW=<nama> XDC=...       synth + flash + prog"
 	@echo "  make gpio PIN=0 STATE=on  |  make release"
 	@echo "  make clean (bitstream)    |  make clean-fw (firmware)"
+	@echo "  make isa-test [SUITE=rv32ui]         riscv-tests di simulasi"
 	@echo ""
 	@echo "Contoh program switch:"
 	@echo "  make synth && make flash"

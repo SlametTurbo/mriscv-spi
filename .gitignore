@@ -23,3 +23,6 @@ CLAUDE.md
 docs/
 results/
 graphify-out/
+
+# riscv-tests diambil otomatis oleh tools/run_isa_tests.py (commit dipin)
+third_party/riscv-tests/
